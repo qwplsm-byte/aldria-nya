@@ -130,6 +130,15 @@
 </nav>
 
   
+<section id="comments" style="margin-top:40px;border-top:1px solid #e5e0f5;padding-top:20px">
+<h3 style="margin:0 0 14px">💬 评论区</h3><div id="clist">加载中…</div>
+<input id="cname" placeholder="你的名字（可不填）" maxlength="30" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #c9b8f5;background:transparent;color:inherit;box-sizing:border-box">
+<textarea id="cbody" rows="3" placeholder="说点什么…" maxlength="500" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #c9b8f5;background:transparent;color:inherit;box-sizing:border-box"></textarea>
+<button onclick="csend()" style="background:#8b5cf6;color:#fff;border:0;padding:10px 24px;border-radius:999px;cursor:pointer">发表评论</button></section>
+<script>const API='https://api.aldria.dpdns.org/api/comments';const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function cload(){try{const d=await(await fetch(API)).json();document.getElementById('clist').innerHTML=d.length?d.map(c=>`<div style="background:rgba(139,92,246,.08);border-radius:12px;padding:12px 14px;margin:8px 0"><b style="color:#8b5cf6">${esc(c.name)}</b> <small>${esc(c.created_at||'')}</small><p style="margin:4px 0">${esc(c.body)}</p></div>`).join(''):'还没有评论，来抢沙发。';}catch(e){document.getElementById('clist').textContent='评论加载失败。';}}
+async function csend(){const body=document.getElementById('cbody').value.trim();if(!body)return alert('写点什么再发');await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('cname').value.trim()||'匿名',body})});document.getElementById('cbody').value='';cload();}
+cload();</script>
 </article>
 
 
