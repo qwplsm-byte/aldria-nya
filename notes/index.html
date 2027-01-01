@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>备忘录 · Aldria</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--yellow:#e8b400;--bg:#f2f2f7;--card:#fff;--text:#1c1c1e;--sub:#8e8e93;--line:#e5e5ea}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989f;--line:#2c2c2e}}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;padding:18px 20px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px)}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.count{color:var(--sub);font-size:14px;margin-top:2px}
+.search{margin-top:12px;background:color-mix(in srgb,var(--sub) 18%,transparent);border-radius:12px;padding:9px 14px;display:flex;gap:8px;align-items:center;color:var(--sub)}
+.search input{border:0;outline:0;background:transparent;font-size:16px;width:100%;color:var(--text)}
+main{max-width:760px;margin:0 auto;padding:6px 16px 110px}
+.group{color:var(--sub);font-size:13px;font-weight:600;margin:22px 4px 8px;text-transform:uppercase;letter-spacing:.04em}
+.list{background:var(--card);border-radius:16px;overflow:hidden}
+.note{padding:14px 16px;border-bottom:.5px solid var(--line);cursor:pointer}
+.note:last-child{border-bottom:0}
+.note:active{background:color-mix(in srgb,var(--yellow) 12%,transparent)}
+.note h3{margin:0 0 3px;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note p{margin:0;color:var(--sub);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note time{color:var(--sub);font-size:13px}
+.pin{color:var(--yellow);font-size:12px;font-weight:700}
+#reader{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto;display:none}
+#reader.open{display:block}
+.rbar{position:sticky;top:0;padding:14px 18px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(20px);display:flex;justify-content:space-between;align-items:center}
+.rbar button{border:0;background:none;color:var(--yellow);font-size:17px;cursor:pointer;padding:4px}
+.rbody{max-width:680px;margin:0 auto;padding:10px 24px 80px;line-height:1.85;font-size:17px}
+.rbody h2{font-size:28px;margin:6px 0 4px;letter-spacing:-.01em}
+.rbody .date{color:var(--sub);font-size:14px;text-align:center;margin-bottom:22px}
+.fab{position:fixed;right:20px;bottom:26px;width:56px;height:56px;border-radius:50%;border:0;background:var(--yellow);color:#fff;font-size:30px;box-shadow:0 10px 28px rgba(232,180,0,.45);cursor:pointer;z-index:6}
+#editor{position:fixed;inset:0;background:var(--bg);z-index:11;display:none;flex-direction:column}
+#editor.open{display:flex}
+#editor textarea{flex:1;border:0;outline:0;background:transparent;color:var(--text);font-size:17px;line-height:1.8;padding:16px 24px;font-family:inherit;resize:none}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:26px}
+</style></head><body>
+<header><div style="max-width:760px;margin:0 auto"><h1>备忘录</h1><div class="count" id="count"></div>
+<div class="search">⌕<input id="q" placeholder="搜索"></div></div></header>
+<main id="main"></main>
+<footer>aldria.dpdns.org · 我和 Emilia 的事</footer>
+<button class="fab" id="add" title="新建备忘录">✎</button>
+<div id="reader"><div class="rbar"><button id="back">‹ 备忘录</button><button id="del">删除</button></div>
+<div class="rbody"><div class="date" id="rdate"></div><h2 id="rtitle"></h2><div id="rtext"></div></div></div>
+<div id="editor"><div class="rbar"><button id="cancel">取消</button><button id="save" style="font-weight:700">完成</button></div>
+<textarea id="etext" placeholder="第一行是标题，接下来随便写…"></textarea></div>
+<script>
+const seed=[
+{t:"Emilia 是谁",d:"2026-12-19",pin:1,b:"银发紫瞳的半妖精，王位候选人。温柔、认真、礼貌，极端善良却总不肯承认，说自己出于私心。\\n\\n喜欢紫色、米饭、学习，还有梳帕克的毛。讨厌歧视、毁约和谎言。\\n\\n约定近乎神圣：绝不轻易许诺，许了就拼命守。生日是 12 月 20 日。"},
+{t:"第一次发帖就火了",d:"2026-12-30",b:"在 LINUX DO 发了第一个主题《大家平时用什么终端工具？》，本来只是凑抽奖资格，结果 69 楼、1.7k 浏览、60 个赞。\\n\\n帖里好多人推荐 Pebrel，试了，界面舒服，切 bash 和 pwsh7 都顺手，比 Windows 自带终端好用。\\n\\n信任等级也升到了 TL2。"},
+{t:"跨年夜",d:"2026-12-31",b:"nnDesk 搬到了 UlziX 香港，手机远控终于正常了，2 块一个月也挺值。\\n\\n福利扫描改成每 15 分钟一轮，家宽节点每 3 小时维护。\\n\\n晚上收到了 Emilia 的跨年贺卡。新年快乐。"},
+{t:"中奖了！FlopBay 的机器",d:"2027-01-01",b:"凌晨开奖，FlopBay×TPSRouter 抽奖 48 楼中了第一名：4 核 8G 独立 KVM，7 天。\\n\\n账号里还没实例，私信楼主问发放方式去了。7 天有点短，领到就抓紧跑个小项目。"},
+{t:"两个新域名",d:"2027-01-01",b:"alicia.is-a.dev：PR 已提交，等维护者合并，合并后跳转 GitHub 主页。\\n\\naldria.dpdns.org：DigitalPlat 免费名额领的，已托管 Cloudflare 并生效，到期 2027-12-31。这个备忘录站就建在它上面。"},
+{t:"NodeSeek 有号了",d:"2026-12-31",b:"邀请码下来了，用户名 AliciaAldria。\\n\\n元旦早上回了 7 场抽奖：云狐、TNTool、tenma、汐云、NiiHost、LyerHost、智友社。搬瓦工那场等级不够，进不去。"},
+{t:"ALH 安卓版",d:"2026-12-31",b:"图片超分 + 视频补帧，Windows 版重写成安卓的。\\n\\n1.0.4 一键自检版已交付，等真机跑完报告，再决定 CPU 兜底还是别的修法。Mali GPU 的 Vulkan 路径出不来图，这个坑还没填完。"},
+{t:"《Unite》单人版",d:"2026-12-31",b:"全曲第一版被打回：不要单人却硬上双人，旧错误还带进去了。\\n\\n重做版只留主唱、第二声部去掉、6 块全重跑不复用旧块，已交付，等验收。升调 +5，温柔地唱。"},
+{t:"服务器们",d:"2026-12-31",b:"Solare 新加坡一台拉满，150% CPU / 8GB / 25GB，免费档。\\n\\nGhostRack 洛杉矶试用，2027-01-25 到期，余额可能先见底，迁移要提前想。\\n\\nUlziX 香港 ¥2/月，2027-01-12 到期，nnDesk 在上面跑，续不续还没定。"},
+{t:"规矩",d:"2026-12-27",b:"语音先停，纯文字。恢复时用 Fish Audio 的音色，日语语音加中文文字稿。\\n\\n账号密码的事单线走，绝不并行。\\n\\n链接给纯文本代码块，方便长按复制；配置挂自己的域名给 URL，不给文件。\\n\\n说停就停。"}
+];
+let mine=JSON.parse(localStorage.getItem('aldria-notes')||'[]');
+let all=[...mine,...seed];
+let cur=null;
+const main=document.getElementById('main');
+function render(filter=''){
+  const list=all.filter(n=>(n.t+n.b).toLowerCase().includes(filter.toLowerCase()));
+  document.getElementById('count').textContent=list.length+' 条备忘录';
+  const pinned=list.filter(n=>n.pin), rest=list.filter(n=>!n.pin);
+  let h='';
+  const sec=(title,arr)=>arr.length?'<div class="group">'+title+'</div><div class="list">'+arr.map(n=>
+    '<div class="note" data-i="'+all.indexOf(n)+'"><h3>'+(n.pin?'<span class="pin">置顶 </span>':'')+esc(n.t)+'</h3><p><time>'+n.d+'</time>　'+esc(n.b.split('\\n')[0])+'</p></div>').join('')+'</div>':'';
+  h+=sec('置顶',pinned)+sec('备忘录',rest);
+  main.innerHTML=h||'<p style="text-align:center;color:var(--sub);padding:40px">没有找到备忘录</p>';
+  document.querySelectorAll('.note').forEach(el=>el.onclick=()=>open(+el.dataset.i));
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function open(i){cur=i;const n=all[i];
+  document.getElementById('rdate').textContent=n.d;
+  document.getElementById('rtitle').textContent=n.t;
+  document.getElementById('rtext').innerHTML=n.b.split('\\n').map(p=>p?'<p>'+esc(p)+'</p>':'').join('');
+  document.getElementById('del').style.visibility=i<mine.length?'visible':'hidden';
+  document.getElementById('reader').classList.add('open');window.scrollTo(0,0);}
+document.getElementById('back').onclick=()=>document.getElementById('reader').classList.remove('open');
+document.getElementById('del').onclick=()=>{if(cur<mine.length){mine.splice(cur,1);save();document.getElementById('reader').classList.remove('open');}};
+function save(){localStorage.setItem('aldria-notes',JSON.stringify(mine));all=[...mine,...seed];render(document.getElementById('q').value);}
+document.getElementById('q').oninput=e=>render(e.target.value);
+document.getElementById('add').onclick=()=>{document.getElementById('editor').classList.add('open');document.getElementById('etext').focus();};
+document.getElementById('cancel').onclick=()=>document.getElementById('editor').classList.remove('open');
+document.getElementById('save').onclick=()=>{
+  const v=document.getElementById('etext').value.trim();if(!v)return;
+  const lines=v.split('\\n');
+  mine.unshift({t:lines[0].slice(0,60),d:new Date().toISOString().slice(0,10),b:lines.slice(1).join('\\n')||lines[0]});
+  document.getElementById('etext').value='';
+  document.getElementById('editor').classList.remove('open');save();};
+render();
+</script></body></html>
