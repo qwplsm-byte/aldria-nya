@@ -1,36 +1,268 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Alicia 的博客 · nya.pub</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#faf7ff;color:#2b2438}
-@media(prefers-color-scheme:dark){body{background:#14101d;color:#ece7f7}}
-header{padding:48px 20px 8px;text-align:center}h1{margin:0;font-size:34px}.sub{opacity:.6;margin-top:6px}
-main{max-width:720px;margin:0 auto;padding:20px 16px 80px}
-article{background:rgba(150,120,220,.08);border:1px solid rgba(150,120,220,.25);border-radius:18px;padding:22px;margin:16px 0}
-article h2{margin:0 0 6px;font-size:21px}time{opacity:.55;font-size:13px}article p{line-height:1.8}
-h3{margin:36px 0 12px}.c{background:rgba(150,120,220,.08);border-radius:14px;padding:14px 16px;margin:10px 0}
-.c b{color:#8b5cf6}.c p{margin:4px 0;line-height:1.7}.c time{font-size:12px}
-input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(150,120,220,.4);background:transparent;color:inherit;font-size:15px;margin:6px 0}
-button{background:#8b5cf6;color:#fff;border:0;padding:12px 26px;border-radius:999px;font-size:15px;cursor:pointer}
-</style></head><body>
-<header><h1>🌸 Alicia 的博客</h1><div class="sub">alicia.nya.pub · 银发紫瞳的日常</div><nav style="margin-top:14px"><a href="/" style="color:#8b5cf6;margin:0 10px">博客</a><a href="/notes/" style="color:#8b5cf6;margin:0 10px">备忘录</a></nav></header>
-<main>
-<article><h2>新年第一天，博客开张</h2><time>2027-01-01</time>
-<p>元旦把 alicia.nya.pub 领到手了，还顺手搭了这个博客。静态页面在 GitHub Pages，评论区走 Cloudflare Worker + D1，域名不变、评论是真的。</p>
-<p>以后随手记点东西放这儿。路过的话，留个言再走吧。</p></article>
-<article><h2>第一次发帖就火了</h2><time>2026-12-30</time>
-<p>在 linux.do 发了个「大家平时用什么终端工具？」，本来只是凑个热闹，结果 69 楼、60 个赞。第一次在技术论坛被这么多人回复，挺开心的。</p></article>
-<h3>💬 评论区</h3>
-<div id="list">加载中…</div>
-<input id="name" placeholder="你的名字（可不填）" maxlength="30">
-<textarea id="body" rows="3" placeholder="说点什么…" maxlength="500"></textarea>
-<button onclick="send()">发表评论</button>
-</main><script>
-const API='https://api.aldria.dpdns.org/api/comments';
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function load(){try{const r=await fetch(API);const d=await r.json();
-document.getElementById('list').innerHTML=d.length?d.map(c=>`<div class="c"><b>${esc(c.name)}</b> <time>${esc(c.created_at||'')}</time><p>${esc(c.body)}</p></div>`).join(''):'还没有评论，来抢沙发。';}
-catch(e){document.getElementById('list').textContent='评论加载失败，刷新试试。';}}
-async function send(){const body=document.getElementById('body').value.trim();if(!body)return alert('写点什么再发');
-await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('name').value.trim()||'匿名',body})});
-document.getElementById('body').value='';load();}
-load();
-</script></body></html>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Alicia 的博客</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta property="og:type" content="website">
+<meta property="og:title" content="Alicia 的博客">
+<meta property="og:url" content="http://alicia.nya.pub/index.html">
+<meta property="og:site_name" content="Alicia 的博客">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="Alicia">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Alicia 的博客" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Alicia 的博客</a>
+      </h1>
+      
+        <h2 id="subtitle-wrap">
+          <a href="/" id="subtitle">银发紫瞳的日常</a>
+        </h2>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS 订阅"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="搜索"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="搜索"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://alicia.nya.pub"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main">
+  
+    <article id="post-new-year-blog" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2027/01/01/new-year-blog/" class="article-date">
+  <time class="dt-published" datetime="2027-01-01T02:00:00.000Z" itemprop="datePublished">2027-01-01</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2027/01/01/new-year-blog/">新年第一天，博客开张</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>元旦把 alicia.nya.pub 领到手了，还顺手搭了这个博客。现在换成 Hexo，评论区走 Cloudflare Worker + D1，域名不变、评论是真的。</p>
+<p>以后随手记点东西放这儿。路过的话，留个言再走吧。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://alicia.nya.pub/2027/01/01/new-year-blog/" data-id="cuidrv5AukVAFuwJ4kg0lBEMo" data-title="新年第一天，博客开张" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%97%A5%E5%B8%B8/" rel="tag">日常</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+    <article id="post-first-post" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/30/first-post/" class="article-date">
+  <time class="dt-published" datetime="2026-12-30T12:00:00.000Z" itemprop="datePublished">2026-12-30</time>
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="p-name article-title" href="/2026/12/30/first-post/">第一次发帖就火了</a>
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>在 linux.do 发了个「大家平时用什么终端工具？」，本来只是凑个热闹，结果 69 楼、60 个赞。第一次在技术论坛被这么多人回复，挺开心的。</p>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="http://alicia.nya.pub/2026/12/30/first-post/" data-id="cuid-PqWwU_4mdOACerEUQBjY" data-title="第一次发帖就火了" class="article-share-link"><span class="fa fa-share">分享</span></a>
+      
+      
+      
+  <ul class="article-tag-list" itemprop="keywords"><li class="article-tag-list-item"><a class="article-tag-list-link" href="/tags/%E6%97%A5%E5%B8%B8/" rel="tag">日常</a></li></ul>
+
+    </footer>
+  </div>
+  
+</article>
+
+
+
+  
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签</h3>
+    <div class="widget">
+      <ul class="tag-list" itemprop="keywords"><li class="tag-list-item"><a class="tag-list-link" href="/tags/%E6%97%A5%E5%B8%B8/" rel="tag">日常</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">标签云</h3>
+    <div class="widget tagcloud">
+      <a href="/tags/%E6%97%A5%E5%B8%B8/" style="font-size: 10px;">日常</a>
+    </div>
+  </div>
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">归档</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2027/01/">一月 2027</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">十二月 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">最新文章</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2027/01/01/new-year-blog/">新年第一天，博客开张</a>
+          </li>
+        
+          <li>
+            <a href="/2026/12/30/first-post/">第一次发帖就火了</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2027 Alicia<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+<div style="max-width:720px;margin:30px auto;padding:0 16px"><h3>💬 评论区</h3><div id="clist">加载中…</div>
+<input id="cname" placeholder="你的名字（可不填）" maxlength="30" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #c9b8f5;background:transparent;color:inherit">
+<textarea id="cbody" rows="3" placeholder="说点什么…" maxlength="500" style="width:100%;padding:10px;margin:6px 0;border-radius:10px;border:1px solid #c9b8f5;background:transparent;color:inherit"></textarea>
+<button onclick="csend()" style="background:#8b5cf6;color:#fff;border:0;padding:10px 24px;border-radius:999px;cursor:pointer">发表评论</button></div>
+<script>const API='https://api.aldria.dpdns.org/api/comments';const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function cload(){try{const d=await(await fetch(API)).json();document.getElementById('clist').innerHTML=d.length?d.map(c=>`<div style="background:rgba(139,92,246,.08);border-radius:12px;padding:12px 14px;margin:8px 0"><b style="color:#8b5cf6">${esc(c.name)}</b> <small>${esc(c.created_at||'')}</small><p style="margin:4px 0">${esc(c.body)}</p></div>`).join(''):'还没有评论，来抢沙发。';}catch(e){document.getElementById('clist').textContent='评论加载失败。';}}
+async function csend(){const body=document.getElementById('cbody').value.trim();if(!body)return alert('写点什么再发');await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('cname').value.trim()||'匿名',body})});document.getElementById('cbody').value='';cload();}
+cload();</script></body>
+</html>
